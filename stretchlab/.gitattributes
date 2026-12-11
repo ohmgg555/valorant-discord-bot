@@ -1,0 +1,4 @@
+# Never let LF normalization touch the embedded fonts or screenshots.
+*.ttf binary
+*.png binary
+*.ico binary
