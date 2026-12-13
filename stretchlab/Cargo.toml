@@ -36,8 +36,10 @@ windows = { version = "0.101", features = [
     "Win32_UI_WindowsAndMessaging",
 ] }
 
-[target.'cfg(windows)'.build-dependencies]
-# Embeds the application manifest (requestedExecutionLevel) + icon.
+[build-dependencies]
+# Embeds the application manifest (requestedExecutionLevel), icon and version
+# info. Kept out of the target-specific table so it is also available when
+# cross-compiling a Windows binary from another host.
 winresource = "0.1"
 
 [profile.release]

@@ -63,6 +63,20 @@ on, Full panel*; Intel: *Scale: Stretch*).
 
 ---
 
+## Run it
+
+`StretchLab.exe` is a single 5.7 MB file. No installer, no runtime, no DLLs
+beside it: it imports nothing but Windows' own system libraries. Put it
+anywhere and double-click it.
+
+First run, two things to expect:
+
+- **SmartScreen**: the binary is not code-signed, so Windows shows
+  "Windows protected your PC". *More info* -> *Run anyway*. (Signing needs a
+  certificate; there is none here.)
+- **No UAC prompt on startup.** The app runs as you. It asks for administrator
+  only when it has to write the scaling value, and only then.
+
 ## Build
 
 Needs the Rust toolchain and, on Windows, the MSVC build tools.
@@ -70,14 +84,26 @@ Needs the Rust toolchain and, on Windows, the MSVC build tools.
 ```powershell
 rustup default stable
 cargo build --release
-# target\release\StretchLab.exe   (single file, ~6 MB, no dependencies)
+# target\release\StretchLab.exe   (single file, no dependencies)
 ```
 
-Cross-type-checking from Linux works too:
+Cross-compiling the Windows binary from Linux (what produced the file above):
+
+```bash
+rustup target add x86_64-pc-windows-gnu
+sudo apt install gcc-mingw-w64-x86-64 binutils-mingw-w64-x86-64
+cargo build --release --target x86_64-pc-windows-gnu
+# target/x86_64-pc-windows-gnu/release/StretchLab.exe
+```
+
+`.cargo/config.toml` already points at the mingw linker and asks for a
+self-contained link, so the result needs no libgcc or libwinpthread next to it.
+Type-checking against MSVC works without any Windows machine:
 
 ```bash
 rustup target add x86_64-pc-windows-msvc
 cargo check --target x86_64-pc-windows-msvc
+cargo test        # 14 tests, host toolchain
 ```
 
 The release profile uses fat LTO, one codegen unit, `panic = abort` and symbol
@@ -128,7 +154,13 @@ stretched ไฟล์เดียว ไม่ต้องติดตั้ง
 - **ค่าไม่ติดถาวร** - ค่าเริ่มต้นจะไม่เขียนลงรีจิสทรี เปิดเครื่องใหม่ก็กลับเป็นปกติ
 - **สลับภาษาไทย/อังกฤษ** ได้ในหน้าตั้งค่า
 
-การคอมไพล์: `cargo build --release` แล้วได้ไฟล์ `target\release\StretchLab.exe` ไฟล์เดียว
+**การใช้งาน:** ไฟล์ `StretchLab.exe` เป็นไฟล์เดียวจบ ขนาด 5.7 MB ไม่ต้องติดตั้ง ไม่ต้องมี DLL อะไรวางข้าง ๆ
+วางไว้ที่ไหนก็ได้แล้วดับเบิลคลิกเลย
+
+ครั้งแรกที่เปิด: วินโดวส์จะขึ้น SmartScreen ว่า "Windows protected your PC" เพราะไฟล์ยังไม่ได้เซ็นใบรับรอง
+ให้กด *More info* แล้วกด *Run anyway* ส่วน UAC จะไม่เด้งตอนเปิดโปรแกรม จะเด้งเฉพาะตอนที่ต้องเขียนค่าการยืดเท่านั้น
+
+การคอมไพล์เอง: `cargo build --release` แล้วได้ไฟล์ `target\release\StretchLab.exe` ไฟล์เดียว
 
 ---
 
