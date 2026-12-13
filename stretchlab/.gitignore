@@ -1,0 +1,4 @@
+/target
+/dist/*
+!/dist/StretchLab.exe
+!/dist/StretchLab.exe.sha256

@@ -1,0 +1,56 @@
+[package]
+name = "stretchlab"
+version = "1.0.0"
+edition = "2021"
+rust-version = "1.85"
+description = "True-stretched resolution and refresh-rate manager for VALORANT"
+license = "MIT"
+build = "build.rs"
+
+[[bin]]
+name = "StretchLab"
+path = "src/main.rs"
+
+[dependencies]
+# UI: single-binary, GPU-rendered. glow backend keeps the exe small and avoids
+# the DX12/Vulkan feature detection dance that wgpu does on first launch.
+eframe = { version = "0.38", default-features = false, features = [
+    "glow",
+    "wayland",
+    "x11",
+] }
+egui = { version = "0.38", default-features = false }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+[target.'cfg(windows)'.dependencies]
+# One system crate, no C deps. ToolHelp replaces sysinfo for the game watcher.
+windows = { version = "0.101", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_Security",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_Registry",
+    "Win32_System_Threading",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[build-dependencies]
+# Embeds the application manifest (requestedExecutionLevel), icon and version
+# info. Kept out of the target-specific table so it is also available when
+# cross-compiling a Windows binary from another host.
+winresource = "0.1"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = true
+incremental = false
+
+# Debug builds stay usable: the UI needs 144 fps even unoptimised, so the
+# dependency tree is built with optimisations while our own crate is not.
+[profile.dev.package."*"]
+opt-level = 2
